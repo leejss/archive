@@ -10,6 +10,8 @@
     "predev": "node scripts/seed.mjs --local",
     "prebuild": "node scripts/seed.mjs",
     "check": "astro check",
+    "verify": "node scripts/verify.mjs",
+    "migration:verify": "node scripts/seed.mjs --local && node scripts/verify-migration.mjs",
     "setup:local": "node scripts/setup-local.mjs"
   },
   "dependencies": {
