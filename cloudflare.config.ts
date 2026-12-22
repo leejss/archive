@@ -3,6 +3,9 @@ import { bindings, defineConfig, exports, triggers } from "cf/config";
 export default defineConfig({
 	worker: {
 		name: "archive-emdash",
+		domains: ["www.leejss.im"],
+		// Keep the existing workers.dev hostname available for direct Worker checks.
+		workersDev: true,
 		compatibilityDate: "2026-12-01",
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
@@ -17,6 +20,7 @@ export default defineConfig({
 			}),
 		],
 		env: {
+			EMDASH_SITE_URL: bindings.text("https://www.leejss.im"),
 			ARCHIVE_DRAFT_KEY: bindings.secret(),
 			EMDASH_ENCRYPTION_KEY: bindings.secret(),
 			DB: bindings.d1({

@@ -6,7 +6,13 @@ import moves from "../src/data/moved-posts.json" with { type: "json" };
 
 const preview = process.argv.includes("--preview");
 const site = "https://www.leejss.im";
-const baseURL = preview ? "http://127.0.0.1:4397" : "http://127.0.0.1:4396";
+const cloudflare = process.argv.includes("--cloudflare");
+const live = cloudflare || process.argv.includes("--live");
+const baseURL = live
+  ? site
+  : preview
+    ? "http://127.0.0.1:4397"
+    : "http://127.0.0.1:4396";
 const samples = JSON.parse(readFileSync(".emdash/local-content.json", "utf8"));
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -18,6 +24,13 @@ try {
   const request = async (url, status = 200, tags = []) => {
     const res = await page.request.get(url, { maxRedirects: 0 });
     assert.equal(res.status(), status, url);
+    if (cloudflare) {
+      // The old reverse proxy also returned cf-ray, so check the final edge too.
+      const headers = res.headers();
+      assert.equal(headers.server, "cloudflare", url);
+      assert.ok(headers["cf-ray"], url);
+      assert.equal(headers["x-vercel-id"], undefined, url);
+    }
     if (preview) {
       const headers = res.headers();
       for (const tag of tags)
@@ -30,6 +43,18 @@ try {
     }
     return res;
   };
+  if (cloudflare) {
+    const path = "/notes/weakmap?from=archive&path=a%2Fb";
+    for (const [origin, status] of [
+      ["https://leejss.im", 307],
+      ["http://leejss.im", 307],
+      ["http://www.leejss.im", 308],
+    ]) {
+      const redirect = await request(origin + path, status);
+      assert.equal(redirect.headers().location, site + path, origin);
+    }
+    console.log("Cloudflare redirects preserve paths and query strings");
+  }
   const routes = { notes: "/", ai_notes: "/ai", problems: "/problems" };
   for (const [key, rows] of Object.entries(samples)) {
     const channel = key === "ai_notes" ? "ai" : key;
@@ -180,6 +205,23 @@ try {
   }
   assert.deepEqual(errors, []);
   if (preview) await request("/_emdash/api/auth/dev-bypass", 404);
+  if (live) {
+    // Cloudflare can reject this dev-only URL before the Worker handles it.
+    const bypass = await page.request.get("/_emdash/api/auth/dev-bypass", {
+      maxRedirects: 0,
+    });
+    assert.ok(
+      [403, 404].includes(bypass.status()),
+      "Dev login must be unavailable",
+    );
+    assert.equal(bypass.headers()["set-cookie"], undefined);
+    await request("/api/ai-draft", 401);
+    const admin = await request("/_emdash/admin", 302);
+    assert.equal(
+      new URL(admin.headers().location, site).pathname,
+      "/_emdash/admin/login",
+    );
+  }
   console.log("Verified", paths.length, "published entries on", baseURL);
 } finally {
   await browser.close();
