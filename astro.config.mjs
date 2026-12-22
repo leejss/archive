@@ -33,6 +33,9 @@ export default defineConfig({
     "/ai": ai,
     "/problems": problems,
     "/rss.xml": all,
+    "/notes/rss.xml": notes,
+    "/ai/rss.xml": ai,
+    "/sitemap-0.xml": all,
   },
   integrations: [
     react(),

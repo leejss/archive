@@ -14,7 +14,7 @@ interface Props {
 const {
   title,
   description = SITE.description,
-  canonicalURL = new URL(Astro.url.pathname, SITE.baseURL),
+  canonicalURL = new URL(Astro.url.pathname.replace(/\/+$/, "") || "/", SITE.baseURL),
   type = "website",
   image,
   publishedAt,
@@ -35,6 +35,9 @@ const socialImage = image ? new URL(image, SITE.baseURL).toString() : undefined;
 <title>{pageTitle}</title>
 <link rel="canonical" href={canonical} />
 <link rel="alternate" type="application/rss+xml" title={`${SITE.title} RSS`} href="/rss.xml" />
+
+<link rel="alternate" type="application/rss+xml" title="Notes" href="/notes/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title="AI Notes" href="/ai/rss.xml" />
 
 <meta property="og:type" content={type} />
 <meta property="og:url" content={canonical} />
