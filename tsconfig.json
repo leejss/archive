@@ -1,7 +1,7 @@
 {
 	"extends": "astro/tsconfigs/strict",
 	"include": [".astro/types.d.ts", "**/*"],
-	"exclude": ["dist"],
+	"exclude": ["dist", ".poc", ".cloudflare", ".wrangler"],
 	"compilerOptions": {
 		"baseUrl": ".",
 		"paths": {

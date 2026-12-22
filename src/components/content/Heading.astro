@@ -1,0 +1,6 @@
+---
+import type { BlockProps } from "astro-portabletext/types";
+const { node } = Astro.props as BlockProps & { node: { anchor: string } };
+const Heading = node.style === "h2" ? "h2" : "h3";
+---
+<Heading id={node.anchor}><slot /></Heading>

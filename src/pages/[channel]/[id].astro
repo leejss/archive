@@ -1,0 +1,54 @@
+---
+import { decodeSlug, getEmDashEntry } from "emdash";
+import { PortableText } from "emdash/ui";
+import GithubSlugger from "github-slugger";
+import PostLayout from "@/layout/post.astro";
+import { channels, channelKeys, articleURL, previousChannel } from "@/lib/content";
+import Code from "@/components/content/Code.astro";
+import Heading from "@/components/content/Heading.astro";
+import type { MarkdownHeading } from "astro";
+
+const channel = channelKeys.find(key => key === Astro.params.channel);
+const slug = decodeSlug(Astro.params.id);
+const notFound = () => new Response("Not found", { status: 404, headers: { "Cache-Control":"no-store" } });
+if (!channel || !slug || slug.includes("/")) return notFound();
+if (previousChannel(slug) === channel) {
+  return Astro.redirect(articleURL("ai", slug) + Astro.url.search, 301);
+}
+
+const {entry, error, isPreview, cacheHint} = await getEmDashEntry(channels[channel].collection, slug);
+if (error) throw error;
+if (!entry || (entry.data.status !== "published" && !isPreview)) return notFound();
+if (Astro.cache?.enabled) Astro.cache.set(isPreview ? false : { ...cacheHint, maxAge:300 });
+if (isPreview) {
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+  Astro.response.headers.set("X-Robots-Tag", "noindex");
+}
+
+const post = entry.data;
+const slugger = new GithubSlugger();
+const headings: MarkdownHeading[] = [];
+const blocks = (post.content ?? []).map(block => {
+  if (block._type !== "block" || !["h2","h3"].includes(String(block.style))) return block;
+  const text = Array.isArray(block.children) ? block.children.map(span => span.text).join("") : "";
+  const anchor = slugger.slug(text);
+  headings.push({depth: Number(String(block.style)[1]), text, slug:anchor});
+  return {...block,anchor};
+});
+const date = post.publishedAt ?? post.createdAt;
+const sources = "sources" in post ? post.sources?.filter(item => /^https?:\/\//i.test(item.url)) : undefined;
+---
+<PostLayout title={post.title} publishedAt={date} description={post.description}
+  headings={headings} tags={post.terms?.tag?.map(t => t.label)}>
+  {"url" in post && post.url && /^https?:\/\//i.test(post.url) && <a slot="meta" href={post.url} rel="noopener noreferrer">{post.source}</a>}
+  <PortableText value={blocks} components={{type:{code:Code},block:{h2:Heading,h3:Heading}}}/>
+  {sources?.length ? (
+    <section>
+      <h2>참고 자료</h2>
+      <ul>{sources.map(item => <li><a href={item.url}>{item.title}</a></li>)}</ul>
+    </section>
+  ) : null}
+</PostLayout>
+<script>
+  import "@/lib/render-article";
+</script>

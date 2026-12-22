@@ -1,0 +1,6 @@
+---
+const { node: { code, language } } = Astro.props;
+---
+{language === "mermaid"
+  ? <pre class="mermaid">{code}</pre>
+  : <pre data-lang={language || "text"}><code>{code}</code></pre>}

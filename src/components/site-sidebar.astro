@@ -1,4 +1,5 @@
 ---
+import { channelKeys, channels } from "@/lib/content";
 import { SITE } from "@/config";
 import ThemeSetting from "@/components/theme-setting.astro";
 
@@ -7,28 +8,19 @@ interface Props {
 }
 
 const { currentPath } = Astro.props;
-const isPostsPage = currentPath === "/" || currentPath.startsWith("/notes/");
-const isProblemsPage = currentPath.startsWith("/problems");
+const active = currentPath.split("/")[1] || "notes";
 ---
 
 <aside class="archive-sidebar">
   <a href="/" class="archive-site-title">{SITE.title}</a>
 
   <nav class="archive-menu" aria-label="Primary">
-    <a
-      href="/"
-      class="archive-menu-link"
-      aria-current={isPostsPage ? "page" : undefined}
-    >
-      Posts
-    </a>
-    <a
-      href="/problems"
-      class="archive-menu-link"
-      aria-current={isProblemsPage ? "page" : undefined}
-    >
-      Problems
-    </a>
+    {channelKeys.map(key => (
+      <a href={channels[key].href} class="archive-menu-link"
+         aria-current={active === key ? "page" : undefined}>
+        {channels[key].label}
+      </a>
+    ))}
   </nav>
 
   <div class="archive-sidebar-actions">

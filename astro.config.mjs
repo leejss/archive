@@ -1,43 +1,45 @@
 // @ts-check
-import { SITE } from "./src/config";
-import { defineConfig } from "astro/config";
-import { unified } from "@astrojs/markdown-remark";
+import { defineConfig, memoryCache } from "astro/config";
+import cloudflare from "@astrojs/cloudflare";
+import { cacheCloudflare } from "@astrojs/cloudflare/cache";
+import react from "@astrojs/react";
+import { d1, r2 } from "@emdash-cms/cloudflare";
+import emdash from "emdash/astro";
 import mermaid from "astro-mermaid";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import sitemap from "@astrojs/sitemap";
+import { SITE } from "./src/config";
 
-// https://astro.build/config
+const notes = { maxAge: 300, tags: ["notes"] };
+const ai = { maxAge: 300, tags: ["ai_notes"] };
+const problems = { maxAge: 300, tags: ["problems", "ai_notes"] };
+const all = { maxAge: 300, tags: ["notes", "ai_notes", "problems"] };
+
 export default defineConfig({
   site: SITE.baseURL,
-  vite: {
-    resolve: {
-      alias: {
-        "@": "/src",
-      },
-    },
+  output: "server",
+  adapter: cloudflare(),
+  i18n: { defaultLocale: "ko", locales: ["ko"] },
+  devToolbar: { enabled: false },
+  vite: { resolve: { alias: { "@": "/src" } } },
+  // Local workerd does not implement Workers Cache purge. Exercise tag invalidation
+  // with Astro's memory provider only in the isolated cache integration test.
+  cache: {
+    provider:
+      process.env.ARCHIVE_TEST_CACHE === "memory"
+        ? memoryCache()
+        : cacheCloudflare(),
   },
-
-  markdown: {
-    processor: unified({
-      remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeKatex],
-    }),
-    shikiConfig: {
-      themes: {
-        light: "github-light",
-        dark: "kanagawa-dragon",
-      },
-      defaultColor: "light",
-      wrap: true,
-    },
+  routeRules: {
+    "/": notes,
+    "/ai": ai,
+    "/problems": problems,
+    "/rss.xml": all,
   },
-
   integrations: [
-    sitemap(),
-    mermaid({
-      theme: "forest",
-      autoTheme: true,
+    react(),
+    emdash({
+      database: d1({ binding: "DB", session: "auto", coalesce: true }),
+      storage: r2({ binding: "MEDIA" }),
     }),
+    mermaid({ theme: "forest", autoTheme: true }),
   ],
 });

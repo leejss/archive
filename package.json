@@ -3,25 +3,49 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --host 127.0.0.1 --port 4396",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "post:new": "node scripts/create-post.js notes",
-    "problem:new": "node scripts/create-post.js problems"
+    "predev": "node scripts/seed.mjs --local",
+    "prebuild": "node scripts/seed.mjs",
+    "check": "astro check",
+    "setup:local": "node scripts/setup-local.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.2.1",
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/react": "^7.1.10",
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.3",
-    "astro": "^7.1.1",
+    "@emdash-cms/cloudflare": "^1.8.0",
+    "astro": "^7.5.0",
     "astro-mermaid": "^2.1.0",
+    "astro-portabletext": "^0.11.4",
+    "emdash": "^1.8.0",
+    "github-slugger": "^2.0.0",
+    "katex": "^0.16.22",
     "mermaid": "^11.12.0",
     "motion": "^12.26.2",
-    "rehype-katex": "^7.0.1",
-    "remark-math": "^6.0.0"
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "shiki": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.9.1"
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20260820.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^24.9.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "cf": "^1.1.0",
+    "js-yaml": "^4.1.0",
+    "playwright": "1.58.2",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0",
+    "zod": "^4.6.7"
+  },
+  "emdash": {
+    "label": "Archive",
+    "seed": ".emdash/seed.json"
   }
 }

@@ -9,7 +9,6 @@ interface Props {
   description?: string;
   publishedAt: Date;
   tags?: string[];
-  aiGenerated?: boolean;
   headings?: MarkdownHeading[];
 }
 
@@ -18,13 +17,11 @@ const {
   description,
   publishedAt,
   tags = [],
-  aiGenerated = false,
   headings = [],
 } = Astro.props;
 
 const tocHeadings = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const hasTableOfContents = tocHeadings.length >= 3;
-const labels = [aiGenerated ? "AI" : "", ...tags].filter(Boolean);
 ---
 
 <Root
@@ -47,10 +44,10 @@ const labels = [aiGenerated ? "AI" : "", ...tags].filter(Boolean);
         {formatDate(publishedAt)}
       </time>
       {
-        (Astro.slots.has("meta") || labels.length > 0) && (
+        (Astro.slots.has("meta") || tags.length > 0) && (
           <div class="meta">
             {Astro.slots.has("meta") && <slot name="meta" />}
-            {labels.length > 0 && <span>{labels.join(" · ")}</span>}
+            {tags.length > 0 && <span>{tags.join(" · ")}</span>}
           </div>
         )
       }

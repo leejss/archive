@@ -1,0 +1,68 @@
+---
+import ProblemSourceLogo from "@/components/problem-source-logo.astro";
+import Root from "@/layout/root.astro";
+import { channels, published, type Channel } from "@/lib/content";
+import { formatDate } from "@/utils/common";
+
+interface Props { channel: Channel }
+const { channel } = Astro.props;
+const {label} = channels[channel];
+const posts = await published(channel);
+---
+
+<Root title={channel === "notes" ? "" : label}>
+  <main class="container">
+    <ul class="post-list" aria-label={label}>
+      {posts.map((post) => (
+        <li class="post-item">
+          <a href={post.path} class="post-link">
+            {channel === "problems" && post.source && <ProblemSourceLogo source={post.source} />}
+            {post.title}
+          </a>
+          <time datetime={post.date.toISOString()} class="post-date">
+            {formatDate(post.date)}
+          </time>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Root>
+
+<style>
+  .post-date {
+    color: var(--default-muted-color);
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .post-list {
+    display: grid;
+    gap: 0.7rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .post-item {
+    align-items: baseline;
+    column-gap: 0.8rem;
+    display: grid;
+    font-size: 1rem;
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .post-link {
+    color: var(--default-link-color);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .post-link:focus-visible {
+    outline: 1px solid var(--default-border-hover-color);
+    outline-offset: 0.2rem;
+  }
+
+</style>

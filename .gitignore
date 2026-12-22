@@ -22,3 +22,17 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+.poc/
+.wrangler/
+.dev.vars
+.emdash/*.db*
+.cloudflare/
+.emdash/migrations.json
+.dev.vars.*
+.env.*
+
+.emdash/seed.json
+.emdash/local-content.json
+
+.emdash/transfer/
