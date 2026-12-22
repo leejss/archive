@@ -17,6 +17,7 @@ export interface AiNote {
   researched_at?: string;
   source?: string;
   url?: string;
+  ai_requested?: boolean;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;

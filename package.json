@@ -12,6 +12,10 @@
     "check": "astro check",
     "verify": "node scripts/verify.mjs",
     "migration:verify": "node scripts/seed.mjs --local && node scripts/verify-migration.mjs",
+    "ai:topics": "node scripts/ai-draft.mjs topics",
+    "ai:draft": "node scripts/ai-draft.mjs write",
+    "setup:ai": "node scripts/setup-ai.mjs",
+    "test:mcp": "node scripts/test-ai-draft.mjs",
     "setup:local": "node scripts/setup-local.mjs"
   },
   "dependencies": {

@@ -17,6 +17,7 @@ export default defineConfig({
 			}),
 		],
 		env: {
+			ARCHIVE_DRAFT_KEY: bindings.secret(),
 			EMDASH_ENCRYPTION_KEY: bindings.secret(),
 			DB: bindings.d1({
 				name: "archive-emdash",

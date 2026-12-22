@@ -1,3 +1,4 @@
+import aiRequest from "./ai-field.json" with { type: "json" };
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import moves from "../src/data/moved-posts.json" with { type: "json" };
 import { load } from "js-yaml";
@@ -74,6 +75,7 @@ const collections = routes.map(([slug, label, path]) => ({
     },
     ...(slug === "ai_notes"
       ? [
+          aiRequest,
           {
             slug: "sources",
             type: "repeater",
